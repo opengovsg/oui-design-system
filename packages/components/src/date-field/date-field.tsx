@@ -58,6 +58,10 @@ export function DateField<T extends DateValue>(
 
   return (
     <AriaDateField
+      // Datadog RUM: mask the value in session replay and name clicks after
+      // the field name. Set before props so callers can override.
+      data-dd-privacy="mask"
+      data-dd-action-name={props.name}
       {...props}
       isDisabled={variantProps.isDisabled}
       className={composeTailwindRenderProps(

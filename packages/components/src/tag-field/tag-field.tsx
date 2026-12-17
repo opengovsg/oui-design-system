@@ -21,9 +21,19 @@ export function TagField<T extends object>({
 }: TagFieldProps<T>) {
   const styles = tagFieldStyles(props)
 
+  // Datadog RUM: tags and options are user data. There is no `name` prop, so
+  // pass `data-dd-action-name` to name clicks. Tag the portalled popover too.
+  const ddProps = {
+    "data-dd-privacy": props["data-dd-privacy"] ?? "mask",
+    "data-dd-action-name": props["data-dd-action-name"],
+  }
+
   return (
     <TagFieldRoot {...props}>
-      <div className={styles.root({ className: classNames?.root })}>
+      <div
+        {...ddProps}
+        className={styles.root({ className: classNames?.root })}
+      >
         <Label
           size={props.size}
           className={styles.label({ className: classNames?.label })}
@@ -80,7 +90,10 @@ export function TagField<T extends object>({
           {props.errorMessage}
         </FieldError>
       </div>
-      <Popover className={styles.popover({ className: classNames?.popover })}>
+      <Popover
+        {...ddProps}
+        className={styles.popover({ className: classNames?.popover })}
+      >
         <TagFieldList<T>
           className={styles.list({ className: classNames?.list })}
           itemClassNames={props.itemClassNames}

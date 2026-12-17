@@ -18,6 +18,8 @@ import type { VirtualItem } from "@tanstack/react-virtual"
 import type { UseComboboxReturnValue } from "downshift"
 import type { ReactNode } from "react"
 
+import type { DatadogRumProps } from "../system/types"
+
 export interface TagFieldValidationValue {
   /** The selected key in the TagField. */
   selectedKeys: Set<Key> | null
@@ -59,7 +61,8 @@ export interface TagFieldProps<T>
     FocusableProps<HTMLInputElement>,
     LabelableProps,
     HelpTextProps,
-    TagFieldVariantProps {
+    TagFieldVariantProps,
+    DatadogRumProps {
   classNames?: SlotsToClasses<TagFieldSlots>
   itemClassNames?: SlotsToClasses<TagFieldItemSlots>
   children?: (values: TagFieldRenderProps<T>) => ReactNode

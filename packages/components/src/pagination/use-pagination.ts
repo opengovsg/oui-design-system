@@ -364,6 +364,8 @@ export function usePagination(originalProps: UsePaginationProps) {
       "data-dots-jump": dotsJump,
       "data-total": total,
       "data-active-page": activePage,
+      // Datadog RUM: page numbers and steppers are static chrome.
+      "data-dd-privacy": "allow",
       className: slots.base({ class: cn(baseStyles, props?.className) }),
       ...otherProps,
       ...props,

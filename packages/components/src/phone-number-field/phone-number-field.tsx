@@ -174,6 +174,10 @@ export const PhoneNumberField = (originalProps: PhoneNumberFieldProps) => {
 
   return (
     <TextField
+      // Datadog RUM: mask the number and name clicks after the field name.
+      // Caller `data-dd-*` props land on the inner input and win there.
+      data-dd-privacy="mask"
+      data-dd-action-name={props.name}
       isDisabled={isDisabled}
       className={styles.base({
         className: classNames?.base,
@@ -283,6 +287,7 @@ export function CountrySelect(props: CountrySelectProps) {
   return (
     <Select
       size={size}
+      data-dd-action-name="Phone number country"
       popoverProps={{
         // Position popover relative to the wrapping div instead of the Button
         triggerRef,

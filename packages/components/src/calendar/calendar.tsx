@@ -73,6 +73,9 @@ export const Calendar = forwardRefGeneric(function Calendar<
   return (
     <AriaCalendar
       pageBehavior="single"
+      // Datadog RUM: the selected dates and displayed month are user data.
+      data-dd-privacy="mask"
+      data-dd-action-name="Calendar"
       {...restProps}
       ref={ref}
       minValue={minValue}
