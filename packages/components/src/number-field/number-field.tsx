@@ -71,6 +71,10 @@ export function NumberField(originalProps: NumberFieldProps) {
 
   return (
     <AriaNumberField
+      // Datadog RUM: mask the value in session replay and name clicks after
+      // the field name. Set before props so callers can override.
+      data-dd-privacy="mask"
+      data-dd-action-name={props.name}
       {...props}
       data-hide-steppers={dataAttr(!!hideSteppers)}
       data-has-start-content={dataAttr(!!startContent)}

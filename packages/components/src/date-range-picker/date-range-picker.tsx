@@ -81,6 +81,9 @@ export function DateRangePicker<T extends DateValue>(
 
   return (
     <AriaDateRangePicker
+      // Datadog RUM: mask the value in session replay. There is no single
+      // field name, so callers pass `data-dd-action-name` to name clicks.
+      data-dd-privacy="mask"
       {...props}
       minValue={minValue}
       maxValue={maxValue}
@@ -121,6 +124,7 @@ export function DateRangePicker<T extends DateValue>(
           variant="clear"
           color="sub"
           size={variantProps.size}
+          data-dd-action-name="Open calendar"
           className={styles.calendarButton({
             className: classNames?.calendarButton,
           })}

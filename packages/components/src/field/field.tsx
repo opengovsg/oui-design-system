@@ -32,7 +32,15 @@ import {
 export interface LabelProps extends AriaLabelProps, LabelVariantProps {}
 
 export function Label({ size, className, ...props }: LabelProps) {
-  return <AriaLabel {...props} className={labelStyles({ className, size })} />
+  // Datadog RUM: labels are static copy, so keep them readable in session
+  // replay. Pass `data-dd-privacy="mask"` if a label is built from user data.
+  return (
+    <AriaLabel
+      data-dd-privacy="allow"
+      {...props}
+      className={labelStyles({ className, size })}
+    />
+  )
 }
 
 export interface DescriptionProps extends TextProps, DescriptionVariantProps {}
@@ -41,6 +49,7 @@ export function Description({ size, className, ...props }: DescriptionProps) {
   return (
     <Text
       slot="description"
+      data-dd-privacy="allow"
       {...props}
       className={descriptionStyles({ className, size })}
     />
@@ -84,6 +93,7 @@ export function FieldError({
 
   return (
     <AriaFieldError
+      data-dd-privacy="allow"
       {...props}
       className={composeRenderProps(
         className ?? classNames?.text,

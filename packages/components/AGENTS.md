@@ -53,6 +53,7 @@ Each component doc inlines runnable example source and links to the underlying R
 ## Cross-cutting guides
 
 - **Forms**: https://oui.open.gov.sg/llm/guides/forms.md — composition with `<Form>`, validation patterns, React Hook Form + Zod integration, server errors, layout conventions.
+- **Datadog RUM privacy**: https://oui.open.gov.sg/llm/guides/datadog-rum.md — the `data-dd-privacy` and `data-dd-action-name` defaults components ship with, and how to override them.
 
 ## Contributing to docs
 

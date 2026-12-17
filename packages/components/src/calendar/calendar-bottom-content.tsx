@@ -57,6 +57,7 @@ export const CalendarBottomContent = <T extends CalendarDate>({
         color="sub"
         size={size}
         slot={null}
+        data-dd-action-name="Calendar today"
         className={slots.todayButton({ className: classNames?.todayButton })}
         onPress={handleTodayClick}
       >

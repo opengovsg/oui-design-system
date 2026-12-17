@@ -66,6 +66,8 @@ export function GovtBanner({
     <div
       className={slots.banner({ className: classNames?.banner })}
       role="banner"
+      // Datadog RUM: the masthead is fixed government copy.
+      data-dd-privacy="allow"
     >
       <div
         className={slots.mainContentContainer({

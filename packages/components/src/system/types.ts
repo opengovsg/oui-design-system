@@ -131,3 +131,13 @@ export interface RenderPropsHookOptions<T>
   defaultClassName?: string
   defaultStyle?: CSSProperties
 }
+
+/**
+ * Datadog RUM attributes. Components with a portalled part (e.g. a dropdown
+ * menu) read these so the portal is tagged the same as the field, since
+ * session replay privacy follows the DOM rather than the React tree.
+ */
+export interface DatadogRumProps {
+  "data-dd-privacy"?: "allow" | "mask" | "mask-user-input" | "hidden"
+  "data-dd-action-name"?: string
+}

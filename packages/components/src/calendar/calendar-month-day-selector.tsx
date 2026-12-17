@@ -42,6 +42,7 @@ export const CalendarMonthDaySelector = () => {
               }}
               selectedKey={state.visibleRange.start.month}
               aria-label={stringFormatter.format("Select month")}
+              data-dd-action-name="Calendar month"
               onSelectionChange={(month) => {
                 state.setFocusedDate(
                   new CalendarDate(state.focusedDate.year, Number(month), 1),
@@ -71,6 +72,7 @@ export const CalendarMonthDaySelector = () => {
             }}
             selectedKey={state.visibleRange.start.year}
             aria-label={stringFormatter.format("Select year")}
+            data-dd-action-name="Calendar year"
             onSelectionChange={(year) => {
               state.setFocusedDate(
                 new CalendarDate(
