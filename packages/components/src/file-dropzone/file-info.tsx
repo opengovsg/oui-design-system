@@ -56,6 +56,11 @@ export const FileInfo = ({ file, imagePreview, classNames }: FileInfoProps) => {
 
   return (
     <div
+      // Datadog RUM: filenames and image previews are user data.
+      data-dd-privacy="mask"
+      data-dd-action-name={
+        file.errors?.length ? "Rejected file" : "Attached file"
+      }
       className={styles.base({
         className: cn(itemClassNames?.base, classNames?.base),
       })}
@@ -128,6 +133,9 @@ export const FileInfo = ({ file, imagePreview, classNames }: FileInfoProps) => {
           variant="clear"
           color={file.errors?.length ? "main" : "critical"}
           aria-label="Remove file"
+          data-dd-action-name={
+            file.errors?.length ? "Dismiss file error" : "Remove file"
+          }
           className={styles.actionButton({
             className: cn(
               itemClassNames?.actionButton,

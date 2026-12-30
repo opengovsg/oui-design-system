@@ -74,8 +74,17 @@ export const Toggle = ({
     [classNames?.thumbIcon, slots, thumbIcon],
   )
 
+  const label = children != null && (
+    <span className="contents" data-dd-privacy="allow">
+      {children}
+    </span>
+  )
+
   return (
     <AriaSwitch
+      // Datadog RUM: mask the on/off state, keep the label readable.
+      data-dd-privacy="mask"
+      data-dd-action-name={props.name}
       {...props}
       className={composeTailwindRenderProps(
         props.className ?? classNames?.base,
@@ -84,13 +93,13 @@ export const Toggle = ({
     >
       {(renderProps) => (
         <>
-          {labelPlacement === "start" ? children : null}
+          {labelPlacement === "start" ? label : null}
           <div className={slots.track({ className: classNames?.track })}>
             <span className={slots.thumb({ className: classNames?.thumb })}>
               {thumbIcon && clonedThumbIcon(renderProps)}
             </span>
           </div>
-          {labelPlacement === "end" ? children : null}
+          {labelPlacement === "end" ? label : null}
         </>
       )}
     </AriaSwitch>

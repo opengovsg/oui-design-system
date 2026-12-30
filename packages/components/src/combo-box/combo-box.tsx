@@ -36,12 +36,16 @@ import {
 
 import { Description, FieldError, FieldGroup, Label } from "../field"
 import { Popover } from "../popover"
+import type { DatadogRumProps } from "../system/types"
 import { mapPropsVariants } from "../system/utils"
 import { ComboBoxVariantContext } from "./combo-box-variant-context"
 import { i18nStrings } from "./i18n"
 
 export interface ComboBoxProps<T extends object>
-  extends ComboBoxVariantProps, Omit<AriaComboBoxProps<T>, "children"> {
+  extends
+    ComboBoxVariantProps,
+    Omit<AriaComboBoxProps<T>, "children">,
+    DatadogRumProps {
   label?: React.ReactNode
   /** The list of ComboBox items (uncontrolled). */
   defaultItems?: T[]
@@ -124,6 +128,13 @@ export function ComboBox<T extends object>(originalProps: ComboBoxProps<T>) {
 
   const styles = comboBoxStyles(variantProps)
 
+  // Datadog RUM: the typed value and options are often user data. Tag the
+  // portalled popover too, as replay privacy follows the DOM.
+  const ddProps = {
+    "data-dd-privacy": props["data-dd-privacy"] ?? "mask",
+    "data-dd-action-name": props["data-dd-action-name"] ?? props.name,
+  }
+
   const layout = useMemo(() => {
     return new ListLayout({
       estimatedRowHeight: calculateEstimatedRowHeight(
@@ -154,6 +165,7 @@ export function ComboBox<T extends object>(originalProps: ComboBoxProps<T>) {
         allowsEmptyCollection
         isDisabled={variantProps.isDisabled}
         {...props}
+        {...ddProps}
       >
         {({ isOpen, isDisabled: isComboBoxDisabled }) => (
           <>
@@ -209,6 +221,7 @@ export function ComboBox<T extends object>(originalProps: ComboBoxProps<T>) {
               {!!onClear && (
                 <AriaButton
                   slot={null}
+                  data-dd-action-name="Clear selection"
                   onPress={onClear}
                   isDisabled={isComboBoxDisabled}
                   aria-label={stringFormatter.format("Clear")}
@@ -240,6 +253,7 @@ export function ComboBox<T extends object>(originalProps: ComboBoxProps<T>) {
               // inner input, so the shared Popover's default 8px offset reads as a
               // visible gap. Pin to 0 to keep the menu flush with the field.
               offset={0}
+              {...ddProps}
               className={composeRenderProps(
                 classNames?.popover,
                 (className, renderProps) =>

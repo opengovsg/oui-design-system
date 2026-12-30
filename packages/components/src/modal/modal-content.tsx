@@ -49,6 +49,7 @@ export function ModalContent({
               slot="close"
               isIconOnly
               aria-label={stringFormatter.format("Dismiss")}
+              data-dd-action-name="Close modal"
               size={buttonSize}
               variant="clear"
               color="neutral"

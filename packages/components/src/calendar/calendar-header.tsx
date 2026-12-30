@@ -38,6 +38,7 @@ export function CalendarHeader({ offsetMonths = 0 }: CalendarHeaderProps) {
             variant="clear"
             color="sub"
             slot="previous"
+            data-dd-action-name="Calendar previous month"
             className={slots.prevButton({ className: classNames?.prevButton })}
           >
             {direction === "rtl" ? (
@@ -52,6 +53,7 @@ export function CalendarHeader({ offsetMonths = 0 }: CalendarHeaderProps) {
             color="sub"
             isIconOnly
             slot="next"
+            data-dd-action-name="Calendar next month"
             className={slots.nextButton({
               className: classNames?.nextButton,
             })}

@@ -517,6 +517,7 @@ const FileDropzoneDropzone = () => {
         }),
       })}
       tabIndex={isDisabled ? undefined : 0}
+      data-dd-action-name={inputProps.name}
       onClick={triggerFileSelector}
       onKeyDown={(e) => {
         // Trigger file selector on Enter or Space key press

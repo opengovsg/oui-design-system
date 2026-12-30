@@ -48,6 +48,11 @@ export const Checkbox = ({
   const styles = checkboxStyles({ size: context?.size, ...variants })
   return (
     <AriaCheckbox
+      // Datadog RUM: mask the checked state, but keep the option copy readable
+      // since it is usually a fixed list. Wrap a dynamic label in
+      // `<span data-dd-privacy="mask">` to mask it.
+      data-dd-privacy="mask"
+      data-dd-action-name={props.name}
       {...props}
       isDisabled={variants.isDisabled}
       isInvalid={variants.isInvalid}
@@ -84,7 +89,11 @@ export const Checkbox = ({
                 />
               ) : null}
             </div>
-            {props.children}
+            {props.children != null && (
+              <span className="contents" data-dd-privacy="allow">
+                {renderChildren(renderProps, props.children)}
+              </span>
+            )}
           </>
         )
       }}
@@ -119,6 +128,8 @@ export function CheckboxGroup({
   return (
     <Provider values={[[CheckboxGroupStyleContext, context]]}>
       <AriaCheckboxGroup
+        data-dd-privacy="mask"
+        data-dd-action-name={props.name}
         {...props}
         className={composeRenderProps(
           props.className ?? classNames?.base,

@@ -36,6 +36,7 @@ import type { PopoverProps } from "../popover"
 import { Popover } from "../popover"
 import type { ChildrenOrFunction } from "../system/react-utils/children"
 import { useElementWidth } from "../system/react-utils/sizing"
+import type { DatadogRumProps } from "../system/types"
 import { mapPropsVariants } from "../system/utils"
 import { i18nStrings } from "./i18n"
 import { SelectVariantContext } from "./select-variant-context"
@@ -43,7 +44,8 @@ import { SelectVariantContext } from "./select-variant-context"
 export interface SelectProps<T>
   extends
     Omit<AriaSelectProps<T>, "children">,
-    VariantProps<typeof selectStyles> {
+    VariantProps<typeof selectStyles>,
+    DatadogRumProps {
   classNames?: SlotsToClasses<SelectVariantSlots | "error">
 
   /**
@@ -129,6 +131,13 @@ export function Select<T extends object>({
   } = _props
   const styles = selectStyles(variantProps)
 
+  // Datadog RUM: the selected value and options are often user data. Tag the
+  // portalled popover too, as replay privacy follows the DOM.
+  const ddProps = {
+    "data-dd-privacy": props["data-dd-privacy"] ?? "mask",
+    "data-dd-action-name": props["data-dd-action-name"] ?? props.name,
+  }
+
   const triggerWidth = useElementWidth(popoverProps?.triggerRef)
 
   const { contains } = useFilter({ sensitivity: "base" })
@@ -184,6 +193,7 @@ export function Select<T extends object>({
     <Provider values={[[SelectVariantContext, variantProps]]}>
       <AriaSelect
         {...props}
+        {...ddProps}
         className={composeRenderProps(
           props.className ?? classNames?.base,
           (className, renderProps) =>
@@ -239,6 +249,7 @@ export function Select<T extends object>({
                 } as React.CSSProperties,
               }
             : {})}
+          {...ddProps}
           {...popoverProps}
         >
           {enableSearch ? (

@@ -1,0 +1,91 @@
+---
+title: Datadog RUM privacy
+description: The Datadog session replay privacy and action name defaults OUI components ship with, and how to override them.
+status: new
+category: Misc
+---
+
+# Datadog RUM privacy
+
+OUI components ship with [Datadog session replay privacy](https://docs.datadoghq.com/real_user_monitoring/session_replay/browser/privacy_options) (`data-dd-privacy`) and [action name](https://docs.datadoghq.com/real_user_monitoring/application_monitoring/browser/tracking_user_actions/) (`data-dd-action-name`) attributes. Replays mask user data but keep form copy readable, and clicks are named after the field rather than the text inside it. Apps without Datadog are unaffected; the attributes do nothing.
+
+## Recommended setup
+
+Mask everything by default, in every environment, and opt readable content back in with `allow`. OUI's defaults are designed for this setup.
+
+```ts
+datadogRum.init({
+  // ...
+  defaultPrivacyLevel: "mask", // the SDK default is "mask-user-input", which leaves text readable
+  enablePrivacyForActionName: true, // the default from SDK v7; set it explicitly on older versions
+})
+```
+
+With both set, session replay shows no page text unless something is tagged `allow`. Click actions are logged as "Masked Element" unless the clicked element or one of its ancestors has a `data-dd-action-name`. A forgotten tag then costs you a less useful replay or action, not leaked data.
+
+From there, add `data-dd-action-name` and `data-dd-privacy` where they make replays and actions useful:
+
+- **Tag containers, not every element.** A tag applies to everything inside it, and the nearest ancestor wins. If a whole card or section is either static copy or user data, one `data-dd-privacy` on its root is enough. Likewise, one `data-dd-action-name` on a container names every click inside it.
+- **Only `allow` a container if everything in it is static.** Putting `mask` on a container is always safe; putting `allow` on one exposes whatever a future change renders inside it. When a container mixes the two, mask it and `allow` the static parts.
+- **Name buttons and links inside a named container.** Otherwise a "Delete" click inherits the container's name and you can't tell it apart from other clicks there.
+
+## Defaults
+
+| Component                                                                                                              | `data-dd-privacy`                                  | `data-dd-action-name`                     |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------- |
+| `TextField`, `TextAreaField`, `NumberField`, `SearchField`, `PhoneNumberField`, `DateField`, `TimeField`, `DatePicker` | `mask`                                             | the `name` prop                           |
+| `Select`, `ComboBox` (field and dropdown)                                                                              | `mask`                                             | the `name` prop                           |
+| `TagField` (field and dropdown), `DateRangePicker`                                                                     | `mask`                                             | none: pass your own                       |
+| `Calendar`, `RangeCalendar`, including the date picker popovers                                                        | `mask`                                             | `Calendar`                                |
+| `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Toggle`                                                                    | `mask` on the control, `allow` on the option label | the `name` prop                           |
+| `FileDropzone` file rows                                                                                               | `mask` (filenames are user data)                   | `Attached file`, `Rejected file`          |
+| `Label`, `Description`, `FieldError`                                                                                   | `allow`                                            | none                                      |
+| `GovtBanner`, `Pagination`                                                                                             | `allow`                                            | from their static text                    |
+| Clear, remove, close and calendar navigation buttons                                                                   | inherited                                          | fixed verb + noun, e.g. `Clear selection` |
+
+`Select`, `ComboBox` and `TagField` render their dropdown in a portal, which does not inherit privacy from the field. They copy the field's resolved `data-dd-privacy` and `data-dd-action-name` onto the dropdown, so one override covers both.
+
+## Overriding
+
+Pass the attribute yourself. Defaults are set before your props, so yours win.
+
+```tsx
+// A label built from user data
+<TextField name="note" label={<span data-dd-privacy="mask">{patient.name}</span>} />
+
+// A field with no `name`, or a clearer action name
+<TagField label="Agencies" data-dd-action-name="agencies" />
+
+// A select whose options are fixed copy and safe to show
+<Select name="rating" data-dd-privacy="allow" items={ratings} />
+
+// An option label that shows user data
+<Checkbox name="assignee">
+  <span data-dd-privacy="mask">{person.name}</span>
+</Checkbox>
+```
+
+Never set `data-dd-action-name` from user data. `data-dd-action-name={person.name}` is exactly the leak these defaults prevent.
+
+## Why option labels stay readable
+
+Checkbox, radio and toggle labels are usually a fixed list in a fixed order, so hiding the text hides little. Masking wouldn't hide the answer either: under `mask`, Datadog replaces `data-*` values with `***` but keeps the attributes, so `[data-selected]` styling still shows which option is picked. Dropdown options are different. They are often fetched data (people, addresses, agencies), so `Select`, `ComboBox` and `TagField` dropdowns stay masked.
+
+## Why the action names matter
+
+With `trackUserInteractions`, Datadog names a click after the clicked element's inner text, which can be a person's name or an ID. `enablePrivacyForActionName` prevents that for masked elements by logging them as "Masked Element". Under the recommended setup that covers nearly every click, so explicit names are what keep actions useful.
+
+## What changes for apps that already default to `mask`
+
+Field labels, descriptions, errors, the govt banner and pagination become readable in your replays. Everything else is unchanged or more private.
+
+## Known gaps
+
+- `TagField` has no `name` prop and `DateRangePicker` has separate `startName` and `endName`, so neither names clicks by default. Pass `data-dd-action-name`.
+- `PhoneNumberField` passes extra props to its inner input, so your `data-dd-*` attributes override the default on the input rather than on the whole field.
+- The `Toaster` close button comes from sonner and is not named.
+- `Button`, `Link`, `Tabs`, `Badge`, `Tooltip`, `Menu`, `Modal` and `Banner` content is left untagged, because you supply it. `Input` and `TextArea` are untagged on their own; use them inside a field.
+
+## Beyond the defaults
+
+The defaults stop at the component boundary. You still need to mask app surfaces that render user data (tables, cards, headers) and name your own buttons and links. The [`tag-dd-privacy` skill](https://github.com/opengovsg/oui-design-system/blob/main/.claude/skills/tag-dd-privacy/SKILL.md) in this repository walks an agent through it.

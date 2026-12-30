@@ -71,6 +71,10 @@ export function DatePicker<T extends DateValue>(
 
   return (
     <AriaDatePicker
+      // Datadog RUM: mask the value in session replay and name clicks after
+      // the field name. Set before props so callers can override.
+      data-dd-privacy="mask"
+      data-dd-action-name={props.name}
       {...props}
       className={composeTailwindRenderProps(
         className ?? classNames?.base,
@@ -90,6 +94,7 @@ export function DatePicker<T extends DateValue>(
           variant="clear"
           color="sub"
           size={variantProps.size}
+          data-dd-action-name="Open calendar"
           className={styles.calendarButton({
             className: classNames?.calendarButton,
           })}

@@ -69,6 +69,10 @@ export function SearchField(originalProps: SearchFieldProps) {
   return (
     <AriaSearchField
       aria-label={stringFormatter.format("Search")}
+      // Datadog RUM: mask the value in session replay and name clicks after
+      // the field name. Set before props so callers can override.
+      data-dd-privacy="mask"
+      data-dd-action-name={props.name}
       {...props}
       className={composeRenderProps(props.className, (className, renderProps) =>
         styles.base({
@@ -113,6 +117,7 @@ export function SearchField(originalProps: SearchFieldProps) {
               variant="clear"
               color="sub"
               size={variantProps.size}
+              data-dd-action-name="Clear search"
               className={styles.clearButton({
                 className: classNames?.clearButton,
               })}

@@ -77,6 +77,7 @@ export const TagFieldTagList = <T extends object>({
       >
         <span className={classNames?.tagText}>{itemToText(selectedItem)}</span>
         <XIcon
+          data-dd-action-name="Remove tag"
           className={classNames?.tagIcon}
           onClick={(e) => {
             e.stopPropagation()

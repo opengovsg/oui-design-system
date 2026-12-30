@@ -38,6 +38,10 @@ export function TextAreaField({
 }: TextAreaFieldProps) {
   return (
     <AriaTextField
+      // Datadog RUM: mask the value in session replay and name clicks after
+      // the field name. Set before props so callers can override.
+      data-dd-privacy="mask"
+      data-dd-action-name={props.name}
       {...props}
       className={composeTailwindRenderProps(
         className ?? classNames?.base,

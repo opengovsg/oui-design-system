@@ -117,6 +117,7 @@ export const Banner = ({
           color="neutral"
           isIconOnly
           aria-label={stringFormatter.format("Close banner")}
+          data-dd-action-name="Close banner"
           className={styles.dismissButton({
             className: classNames?.dismissButton,
           })}

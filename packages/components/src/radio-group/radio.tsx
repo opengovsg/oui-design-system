@@ -75,7 +75,12 @@ export const Radio = ({
                 })}
               />
             </span>
-            <span className={styles.label({ className: classNames?.label })}>
+            {/* Datadog RUM: option copy is usually a fixed list, so keep it
+                readable. The group masks the selection. */}
+            <span
+              data-dd-privacy="allow"
+              className={styles.label({ className: classNames?.label })}
+            >
               {renderChildren(renderProps, children)}
             </span>
             {description && (
@@ -144,6 +149,9 @@ export const RadioGroup = ({
   return (
     <Provider values={[[RadioGroupVariantContext, context]]}>
       <AriaRadioGroup
+        // Datadog RUM: mask the selection and name clicks after the field.
+        data-dd-privacy="mask"
+        data-dd-action-name={props.name}
         {...props}
         className={composeRenderProps(
           props.className ?? classNames?.base,
